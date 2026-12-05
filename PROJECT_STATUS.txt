@@ -1,0 +1,2 @@
+Robo-Face starter project generated. Stage 1 app + sample backend + ESP32 serial firmware base.
+Flutter project platform scaffolding may be generated with `flutter create .` if missing.
