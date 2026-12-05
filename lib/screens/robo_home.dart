@@ -172,6 +172,32 @@ class _RoboHomeState extends State<RoboHome> {
     });
 
     final command = text.toLowerCase();
+    final moods = <String, FaceEmotion>{
+      'سعيد': FaceEmotion.happy,
+      'فرحان': FaceEmotion.happy,
+      'happy': FaceEmotion.happy,
+      'حزين': FaceEmotion.sad,
+      'sad': FaceEmotion.sad,
+      'غاضب': FaceEmotion.angry,
+      'angry': FaceEmotion.angry,
+      'متفاجئ': FaceEmotion.surprised,
+      'مندهش': FaceEmotion.surprised,
+      'surprised': FaceEmotion.surprised,
+      'نعسان': FaceEmotion.sleepy,
+      'sleepy': FaceEmotion.sleepy,
+      'غمزة': FaceEmotion.wink,
+      'wink': FaceEmotion.wink,
+    };
+    for (final e in moods.entries) {
+      if (command.contains(e.key)) {
+        setState(() {
+          _emotion = e.value;
+          _status = e.key;
+          _busy = false;
+        });
+        return;
+      }
+    }
     if (command.contains('show the time') || command.contains('الوقت') ||
         command.contains('الساعة')) {
       setState(() {
