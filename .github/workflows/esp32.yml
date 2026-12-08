@@ -1,0 +1,29 @@
+name: Build ESP32
+on:
+  push:
+    paths:
+      - 'esp32/**'
+      - '.github/workflows/esp32.yml'
+  workflow_dispatch:
+env:
+  ARDUINO_BOARD_MANAGER_ADDITIONAL_URLS: https://espressif.github.io/arduino-esp32/package_esp32_index.json
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Install core and libraries
+        run: |
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32
+          arduino-cli lib install ArduinoJson ESP32Servo IRremote
+      - name: Compile
+        run: |
+          mkdir -p /tmp/robo_face_esp32
+          cp esp32/robo_face_esp32.ino /tmp/robo_face_esp32/
+          arduino-cli compile --fqbn esp32:esp32:esp32 --output-dir out /tmp/robo_face_esp32
+      - uses: actions/upload-artifact@v4
+        with:
+          name: esp32-firmware
+          path: out/*.bin
