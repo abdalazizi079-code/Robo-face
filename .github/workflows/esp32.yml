@@ -16,7 +16,7 @@ jobs:
       - name: Install core and libraries
         run: |
           arduino-cli core update-index
-          arduino-cli core install esp32:esp32
+          arduino-cli core install esp32:esp32@3.0.7
           arduino-cli lib install ArduinoJson ESP32Servo IRremote
       - name: Compile
         run: |
