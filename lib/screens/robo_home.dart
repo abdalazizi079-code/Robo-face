@@ -8,6 +8,7 @@ import '../services/ble_robot_service.dart';
 import '../services/local_memory.dart';
 import '../services/voice_service.dart';
 import '../widgets/robot_eyes.dart';
+import '../command_router.dart';
 
 class RoboHome extends StatefulWidget {
   const RoboHome({super.key});
@@ -170,6 +171,23 @@ class _RoboHomeState extends State<RoboHome> {
       _emotion = FaceEmotion.thinking;
       _busy = true;
     });
+
+    final action = CommandRouter.parse(text);
+    if (action != RoboAction.unknown) {
+      String msg;
+      try {
+        msg = await CommandRouter.run(action);
+      } catch (e) {
+        msg = 'تعذر تنفيذ الأمر';
+      }
+      if (!mounted) return;
+      setState(() {
+        _status = msg;
+        _emotion = FaceEmotion.happy;
+        _busy = false;
+      });
+      return;
+    }
 
     final command = text.toLowerCase();
     final moods = <String, FaceEmotion>{
