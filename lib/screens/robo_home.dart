@@ -53,6 +53,7 @@ class _RoboHomeState extends State<RoboHome> {
       if (mounted) setState(() => _bleStatus = value);
     });
     _bleEventSub = _ble.events.listen(_handleBleEvent);
+    _wakeLoop();
   }
 
   Future<void> _connectBle() async {
@@ -125,6 +126,69 @@ class _RoboHomeState extends State<RoboHome> {
       _emotion = FaceEmotion.neutral;
       _status = 'I am awake';
     });
+  }
+
+  bool _wakeOn = true;
+  bool _loopRunning = false;
+
+  String _norm(String s) => s
+      .toLowerCase()
+      .replaceAll(RegExp('[أإآ]'), 'ا')
+      .replaceAll('ة', 'ه')
+      .replaceAll('ى', 'ي');
+
+  static const _wakeWords = ['روبوت', 'رووبو', 'روبو', 'robot', 'robo'];
+
+  Future<void> _wakeLoop() async {
+    if (_loopRunning) return;
+    _loopRunning = true;
+    while (mounted && _wakeOn) {
+      final st = WidgetsBinding.instance.lifecycleState;
+      if (_busy || (st != null && st != AppLifecycleState.resumed)) {
+        await Future<void>.delayed(const Duration(seconds: 1));
+        continue;
+      }
+      String? heard;
+      try {
+        heard = await _voice.listenQuick(localeId: 'ar-SA', seconds: 6);
+      } catch (_) {}
+      if (!mounted) break;
+      if (heard == null || heard.trim().isEmpty) {
+        await Future<void>.delayed(const Duration(milliseconds: 400));
+        continue;
+      }
+      final h = _norm(heard);
+      var at = -1;
+      var len = 0;
+      for (final w in _wakeWords) {
+        final i = h.indexOf(w);
+        if (i >= 0 && (at < 0 || i < at)) {
+          at = i;
+          len = w.length;
+        }
+      }
+      if (at < 0) continue;
+      _wake();
+      var cmd = heard.substring(at + len).trim();
+      if (cmd.isEmpty) {
+        setState(() {
+          _emotion = FaceEmotion.surprised;
+          _status = 'أسمعك';
+        });
+        String? second;
+        try {
+          second = await _voice.listenQuick(localeId: 'ar-SA', seconds: 8);
+        } catch (_) {}
+        cmd = (second ?? '').trim();
+      }
+      if (!mounted) break;
+      if (cmd.isNotEmpty) {
+        await _handleText(cmd);
+      } else {
+        setState(() => _emotion = FaceEmotion.neutral);
+      }
+    }
+    _loopRunning = false;
   }
 
   Future<void> _listen() async {

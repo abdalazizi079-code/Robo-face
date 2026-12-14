@@ -47,4 +47,28 @@ class VoiceService {
   }
 
   bool get isListening => _speech.isListening;
+
+  Future<String?> listenQuick({
+    required String localeId,
+    int seconds = 6,
+  }) async {
+    if (!_ready) await initialize();
+    if (!_ready) return null;
+    String? text;
+    await _speech.listen(
+      localeId: localeId,
+      listenFor: Duration(seconds: seconds),
+      pauseFor: const Duration(seconds: 2),
+      onResult: (r) {
+        text = r.recognizedWords;
+      },
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    final end = DateTime.now().add(Duration(seconds: seconds + 1));
+    while (_speech.isListening && DateTime.now().isBefore(end)) {
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+    }
+    if (_speech.isListening) await _speech.stop();
+    return text;
+  }
 }
