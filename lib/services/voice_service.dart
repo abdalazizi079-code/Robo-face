@@ -52,6 +52,7 @@ class VoiceService {
     required String localeId,
     int seconds = 6,
   }) async {
+    await Future<void>.delayed(const Duration(milliseconds: 800));
     if (!_ready) await initialize();
     if (!_ready) return null;
     String? text;

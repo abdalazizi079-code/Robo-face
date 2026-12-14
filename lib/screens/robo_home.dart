@@ -181,6 +181,7 @@ class _RoboHomeState extends State<RoboHome> {
           second = await _voice.listenQuick(localeId: 'ar-SA', seconds: 8);
         } catch (_) {}
         cmd = (second ?? '').trim();
+        if (mounted) setState(() => _status = 'سمعت: $cmd');
       }
       if (!mounted) break;
       if (cmd.isNotEmpty) {
