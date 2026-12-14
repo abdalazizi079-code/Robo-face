@@ -9,6 +9,7 @@ import '../services/local_memory.dart';
 import '../services/voice_service.dart';
 import '../widgets/robot_eyes.dart';
 import '../command_router.dart';
+import '../phone_actions.dart';
 
 class RoboHome extends StatefulWidget {
   const RoboHome({super.key});
@@ -235,6 +236,17 @@ class _RoboHomeState extends State<RoboHome> {
       _emotion = FaceEmotion.thinking;
       _busy = true;
     });
+
+    final phoneMsg = await PhoneActions.tryHandle(text);
+    if (phoneMsg != null) {
+      if (!mounted) return;
+      setState(() {
+        _status = phoneMsg;
+        _emotion = FaceEmotion.happy;
+        _busy = false;
+      });
+      return;
+    }
 
     final action = CommandRouter.parse(text);
     if (action != RoboAction.unknown) {

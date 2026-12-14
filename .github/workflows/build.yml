@@ -20,6 +20,7 @@ jobs:
           cp android/app/src/main/AndroidManifest.xml /tmp/MyManifest.xml
           flutter create --platforms=android --project-name robo_face --org com.robo .
           cp /tmp/MyManifest.xml android/app/src/main/AndroidManifest.xml
+          cp native/*.kt android/app/src/main/kotlin/com/robo/robo_face/
       - run: flutter pub get
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
